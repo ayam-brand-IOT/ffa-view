@@ -24,6 +24,7 @@ user-interface/
 │   ├── components/
 │   └── views/
 ├── public/
+│   └── manual/          manual del operador (se publica en /manual/)
 ├── package.json
 └── vue.config.js
 ```
@@ -51,14 +52,16 @@ Servidor local en `http://localhost:8080`.
 npm run build
 ```
 
-La salida queda en `user-interface/dist/`.
+La salida va directo a `../ffa-app/dist/` (o a `FFA_DIST`), que es de donde `ffa-app` sirve la UI y el manual. `public/manual/` se copia a `dist/manual/`.
 
 ## Integracion con backend
 
 La aplicacion habla con dos servicios:
 
 - `ffa-app` para video, sockets, calibraciones y configuracion de vision
-- `ffa-server` para lotes, muestras, imagenes extra, tension y exportacion
+- `ffa-server` para lotes, muestras, imagenes extra, BRT, anisakis, peso de visceras, reportes y Excel
+
+En la estacion, `<host>:3002` es un reenvio hacia `cfpp-server` (`10.20.30.100:3002`), donde corre `ffa-server` desde 2026-11-13. La UI no sabe del cambio.
 
 ### Configuracion actual en codigo
 
@@ -89,7 +92,12 @@ Rutas definidas en `src/router/index.js`:
 | `/config` | `ConfigWrapper.vue` | Contenedor de configuracion |
 | `/config/weight-calibration` | `LoadCell.vue` | Calibracion de load cell |
 | `/config/zoi-calibration` | `ZOICalib.vue` | Calibracion de zona de interes |
-| `/config/export-lot-data` | `ExportLot.vue` | Descarga de Excel por lote |
+| `/anisakis` | `AnisakisView.vue` | Inspeccion de anisakis |
+| `/guts-weight` | `GutsWeightView.vue` | Peso de visceras y fin del lote |
+| `/lot-complete` | `LotComplete.vue` | Lote terminado: guarda PDF + Excel en el server, descargas |
+| `/config/export-lot-data` | `ExportLot.vue` | Excel y PDF de cualquier lote |
+| `/config/calibration-history` | `CalibrationHistory.vue` | Historial de calibraciones |
+| `/config/size-classes` | `SizeClasses.vue` | Tallas por peso |
 | `/config/length-calibration` | `LengthCalib.vue` | Calibracion de longitud |
 | `/config/fish-parameters` | `FishParameters.vue` | Parametros por especie y tipo |
 
@@ -135,22 +143,23 @@ Rutas definidas en `src/router/index.js`:
 - `/lot_samples_full/:lot_no`
 - `/lot_images/:lot_no`
 - `/lot_tension/:lot_no`
-- `/download-lot-samples/:lot_no`
+- `/download-lot-samples/:lot_no` (Excel) y `/download-lot-report/:lot_no` (PDF)
+- `POST /ffa-station/exports/:lot_no`: al abrir `LotComplete.vue` guarda una copia del PDF y el Excel en el server (que tambien la sube a la carpeta compartida). La pantalla muestra si se guardo, con su numero y stamp, o un boton Retry.
 - `/muestra_image/:path`
 - `/lot_image/:path`
 
+El numero de lote siempre va con `encodeURIComponent(...)` en la ruta: hay lotes con `/` (`90/110 B-`) que sin codificar partian la URL. La lista completa de rutas, y como sacar los reportes guardados, esta en [`ffa-server/README.md`](../ffa-server/README.md) y en la seccion 17 del manual.
+
 ## Despliegue junto con `ffa-app`
 
-Cuando la UI se va a servir desde la Raspberry o desde el equipo de operacion:
+En la estacion la UI la sirve `ffa-app` desde `ffa-app/dist`. Un solo comando compila, respalda, copia y reinicia:
 
-1. compilar frontend
-   ```bash
-   npm run build
-   ```
-2. copiar `user-interface/dist/` dentro de `ffa-app/dist/`
-3. arrancar `ffa-app`
+```bash
+ffa-app/tools/deploy/deploy-station.sh --dry-run   # ver que cambiaria
+ffa-app/tools/deploy/deploy-station.sh             # compilar y desplegar
+```
 
-`ffa-app/app.py` sirve `index.html` y `dist/static/` desde esa carpeta.
+`ffa-app` cachea `index.html`, asi que un cambio en la UI necesita reiniciar `ffa-app` (el script lo pregunta). Si solo cambio el manual, no hace falta: `/manual/` se lee del disco en cada peticion.
 
 ## Limitaciones actuales
 

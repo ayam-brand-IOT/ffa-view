@@ -17,6 +17,7 @@
   --accent: #1d5fa8;        /* matches the station's primary blue */
   --accent-ink: #ffffff;
   --signal: #d9531e;        /* warnings, "don't" */
+  --signal-ink: #ffffff;    /* text on --signal */
   --ok: #2c8a4b;
   --defect: #d33a2c;
   --defect-on: #8cc63f;
@@ -34,12 +35,12 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0d1820; --paper: #13222c; --ink: #e3eaef; --muted: #9aabb6; --line: #263a47;
-  --accent: #6aa8ea; --accent-ink: #08131b; --signal: #f08a5d; --ok: #63c486; --defect: #ef5b4c; --defect-on: #a6dd5c;
+  --accent: #6aa8ea; --accent-ink: #08131b; --signal: #f08a5d; --signal-ink: #08131b; --ok: #63c486; --defect: #ef5b4c; --defect-on: #a6dd5c;
   --key: #1e313d; --key-edge: #3a5262; --side: #08131b; --side-fg: #9fb3c0; --side-hi: #ffffff;
   --tip-bg: #15304a; --warn-bg: #3a2218; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0d1820; --paper: #13222c; --ink: #e3eaef; --muted: #9aabb6; --line: #263a47;
-  --accent: #6aa8ea; --accent-ink: #08131b; --signal: #f08a5d; --ok: #63c486; --defect: #ef5b4c; --defect-on: #a6dd5c;
+  --accent: #6aa8ea; --accent-ink: #08131b; --signal: #f08a5d; --signal-ink: #08131b; --ok: #63c486; --defect: #ef5b4c; --defect-on: #a6dd5c;
   --key: #1e313d; --key-edge: #3a5262; --side: #08131b; --side-fg: #9fb3c0; --side-hi: #ffffff;
   --tip-bg: #15304a; --warn-bg: #3a2218; color-scheme: dark; }
 
@@ -173,12 +174,12 @@ figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
 figcaption { font-size: 14px; color: var(--muted); }
 .pin {
   position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%;
-  background: var(--signal); color: #fff; font: 700 14px/28px var(--mono); text-align: center; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.35);
+  background: var(--signal); color: var(--signal-ink); font: 700 14px/28px var(--mono); text-align: center; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.35);
 }
 .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 24px; list-style: none; padding: 0; max-width: none; }
 .legend li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 15px; }
 .legend li > b:first-child {
-  width: 26px; height: 26px; border-radius: 50%; background: var(--signal); color: #fff; font: 700 13px/26px var(--mono); text-align: center;
+  width: 26px; height: 26px; border-radius: 50%; background: var(--signal); color: var(--signal-ink); font: 700 13px/26px var(--mono); text-align: center;
 }
 @media (max-width: 720px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -274,8 +275,30 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
 .supbanner { display: grid; gap: 8px; padding: 22px; border-radius: 10px; background: var(--warn-bg); }
 .supbanner h2 { color: var(--signal); }
 
+/* ---------- saved reports finder ---------- */
+.finder { display: grid; gap: 16px; padding: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.finder form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; }
+.finder label { display: grid; gap: 4px; flex: 1 1 220px; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.finder input, .finder select {
+  font: 400 16px var(--body); letter-spacing: 0; text-transform: none; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--key-edge); border-radius: 6px; padding: 8px 10px; min-width: 0; width: 100%;
+}
+.finder input:focus-visible, .finder select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.finder button {
+  font: 600 15px var(--body); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px;
+  padding: 10px 16px; cursor: pointer;
+}
+.finder button:hover { filter: brightness(1.08); }
+.finder button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.finder button:disabled { opacity: .6; cursor: progress; }
+.finder #fOut { display: grid; gap: 12px; min-width: 0; }
+.finder #fOut:empty { display: none; }
+.finder .fmsg { font-size: 15px; color: var(--muted); }
+.finder td.code { white-space: nowrap; }
+.finder td a + a { margin-left: 12px; }
+
 @media print {
-  .side, .topbar, .flip .bar, video { display: none !important; }
+  .side, .topbar, .flip .bar, video, .finder { display: none !important; }
   main { margin: 0; }
 }
 </style>
@@ -357,6 +380,7 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
         <li><a href="#finish" data-k="end complete done"><span class="n">08</span>Finish &amp; reports</a>
           <ul class="topics">
             <li><a href="#finish-downloads" data-k="download excel xlsx pdf ffa report view logs back home">Excel &amp; PDF report</a></li>
+            <li><a href="#finish-saved" data-k="server saved cloud copy retry could not save shared folder number">Saved on the server</a></li>
             <li><a href="#finish-again" data-k="export later re-download">Download a report again</a></li>
           </ul>
         </li>
@@ -381,6 +405,7 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
             <li><a href="#t-defect" data-k="mistake undo wrong key">Wrong defect pressed</a></li>
             <li><a href="#t-window" data-k="closed desktop kiosk reopen">Window closed / desktop showing</a></li>
             <li><a href="#t-wrongfish" data-k="mistake wrong sample delete cancel">Captured the wrong fish</a></li>
+            <li><a href="#t-saved" data-k="could not save report server retry cloud network">Report not saved on the server</a></li>
           </ul>
         </li>
         <li><a href="#sheet" data-k="print card summary keys"><span class="n">11</span>Cheat sheet</a>
@@ -423,7 +448,15 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
             <li><a href="#export-history" data-k="calibration history date">Calibration history</a></li>
           </ul>
         </li>
-        <li><a href="#kiosk" data-k="kiosk technician desktop ssh"><span class="n">17</span>Kiosk maintenance</a>
+        <li><a href="#reports" data-k="reports server saved excel pdf office computer download shared folder smb network"><span class="n">17</span>Reports on the server</a>
+          <ul class="topics">
+            <li><a href="#reports-share" data-k="shared folder smb windows file explorer 10.20.30.43 folder file name">Shared folder</a></li>
+            <li><a href="#reports-find" data-k="find search lot list saved copies download office computer">Find a report</a></li>
+            <li><a href="#reports-links" data-k="link url address getdata 10.20.30.100 ffa-station.local 3002 pdf excel">Links to the files</a></li>
+            <li><a href="#reports-good" data-k="copy snapshot latest number pending retry 10 minutes json list">Good to know</a></li>
+          </ul>
+        </li>
+        <li><a href="#kiosk" data-k="kiosk technician desktop ssh"><span class="n">18</span>Kiosk maintenance</a>
           <ul class="topics">
             <li><a href="#kiosk" data-k="alt f4 windows key locked reopen">Locked screen</a></li>
             <li><a href="#kiosk-cmds" data-k="stop reboot uninstall ssh command">Kiosk commands</a></li>
@@ -740,7 +773,17 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
       <li><b>Back to Home</b>: the lot list, ready for the next lot.</li>
     </ul>
   </div>
-  <div class="note tip" id="finish-again"><span>Reports can be downloaded again at any time from <b>Configuration → Export data</b>.</span></div>
+  <h3 id="finish-saved">Saved on the server by itself</h3>
+  <p>As soon as this screen opens, the station saves the lot's FFA report and Excel on the FFA server, and the server puts a copy in the shared folder. You don't need to download anything for that. The line under the title shows how it went:</p>
+  <div class="tbl" id="finish-status"><table>
+    <thead><tr><th>The line says</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Saving report and Excel on the server…</td><td>Wait a few seconds.</td></tr>
+      <tr><td><span class="status s-green">Report and Excel saved on the server (#12 · 20261125-114110)</span></td><td>Nothing. The number and the date-time find this copy later, see <a href="#reports">Reports on the server</a>.</td></tr>
+      <tr><td><span class="status s-red">Could not save the report on the server.</span> <b>Retry</b></td><td>Press <b>Retry</b>. If it fails again, see <a href="#t-saved">Troubleshooting</a>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note tip" id="finish-again"><span>Reports can be downloaded again at any time from <b>Configuration → Export data</b>, and the saved copies can be taken from an office computer: see <a href="#reports">Reports on the server</a>.</span></div>
 </section>
 
 <!-- ================= 09 LOG ================= -->
@@ -774,6 +817,7 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
       <tr id="t-defect"><td>A key marks the wrong defect</td><td>Press it again to clear it. Defects are only saved with the next capture.</td></tr>
       <tr id="t-window"><td>The window closed or shows a desktop</td><td>The screen reopens by itself within a few seconds. If it doesn't, restart the station.</td></tr>
       <tr id="t-wrongfish"><td>Captured the wrong fish</td><td>Press <kbd>C</kbd> before you capture the next fish or leave the screen. Once saved, ask a supervisor.</td></tr>
+      <tr id="t-saved"><td>“Could not save the report on the server” when the lot is finished</td><td>Press <b>Retry</b>. If it still fails, the station can't reach the FFA server, so the Excel and PDF buttons won't work either. Call a supervisor and stay on the screen: <b>Retry</b> works again as soon as the server is back.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -901,7 +945,7 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
   <div class="two">
     <figure id="export-data">
       <div class="shot"><img src="img/71-export.jpg" alt="Export data list" loading="lazy" width="1600" height="900"></div>
-      <figcaption><b>Export data</b>: green icon for Excel, red icon for the FFA PDF report, for any lot.</figcaption>
+      <figcaption><b>Export data</b>: green icon for Excel, red icon for the FFA PDF report, for any lot, made with its current data. The copies saved when each lot was finished are in <a href="#reports">Reports on the server</a>.</figcaption>
     </figure>
     <figure id="export-history">
       <div class="shot"><img src="img/72-cal-history.jpg" alt="Calibration history" loading="lazy" width="1600" height="900"></div>
@@ -910,14 +954,76 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
   </div>
 </section>
 
+<section id="reports">
+  <h2><span class="n">17</span>Reports on the server <span class="who sup">Supervisor</span></h2>
+  <p>Every finished lot leaves its FFA report (PDF) and its Excel on the FFA server, with a copy in the shared folder. Take them from an office computer; there is no need to go to the station.</p>
+
+  <h3 id="reports-share">Shared folder</h3>
+  <p>Open <code>\\10.20.30.43\ffa</code> in File Explorer. If Windows asks for a user, ask IT for access. There is one folder per finished lot:</p>
+  <div class="tbl" id="reports-names"><table>
+    <thead><tr><th>What</th><th>Example for lot <code>90/110 B-</code></th></tr></thead>
+    <tbody>
+      <tr><td>Folder: date and time the lot was finished (Malaysia time), then the lot number</td><td class="code">20261125-102428_90_110_B-</td></tr>
+      <tr><td>FFA report</td><td class="code">20261125_90_110_B-.pdf</td></tr>
+      <tr><td>Excel with every sample</td><td class="code">20261125_90_110_B-.xlsx</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note info" id="reports-chars"><span>A file name can't hold <code>/</code> or spaces, so they become <code>_</code>. The shared folder only accepts new files: the station can't replace or delete a copy that is already there.</span></div>
+
+  <h3 id="reports-find">Find a report</h3>
+  <p>Type a lot number, or leave it empty for the latest reports, and press <b>Show saved reports</b>. The list comes straight from the FFA server, so this computer must be on the station's or the cfpp network.</p>
+  <div class="finder">
+    <form id="finderForm" autocomplete="off">
+      <label>Lot number<input id="fLot" type="search" placeholder="e.g. 90/110 B-" spellcheck="false"></label>
+      <label>Server<select id="fBase">
+        <option value="http://10.20.30.100:3002">cfpp-server · 10.20.30.100</option>
+        <option value="http://ffa-station.local:3002">FFA station · ffa-station.local</option>
+      </select></label>
+      <button type="submit">Show saved reports</button>
+    </form>
+    <div id="fOut" aria-live="polite"></div>
+  </div>
+
+  <h3 id="reports-links">Links to the files</h3>
+  <p>Every saved report also has its own link, to open in any browser. Start with the server address this computer reaches, then add the end of the link:</p>
+  <div class="tbl" id="reports-base"><table>
+    <thead><tr><th>From</th><th>Server address</th></tr></thead>
+    <tbody>
+      <tr><td>The cfpp network (office)</td><td class="code">http://10.20.30.100:3002</td></tr>
+      <tr><td>The station's network</td><td class="code">http://ffa-station.local:3002</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl" id="reports-paths"><table>
+    <thead><tr><th>Add to the address</th><th>What you get</th></tr></thead>
+    <tbody>
+      <tr><td class="code">/ffa-station/getdata</td><td>List of every saved report, newest first.</td></tr>
+      <tr><td class="code">/ffa-station/getdata?lot_no=90/110 B-</td><td>Saved reports of one lot.</td></tr>
+      <tr><td class="code">/ffa-station/getdata/7/pdf</td><td>FFA report of saved report #7.</td></tr>
+      <tr><td class="code">/ffa-station/getdata/7/excel</td><td>Excel of saved report #7.</td></tr>
+      <tr><td class="code">/ffa-station/getdata/20261125-102428/pdf</td><td>The same report, found by its date and time instead of its number.</td></tr>
+      <tr><td class="code">/download-lot-report/90/110 B-</td><td>FFA report made now with the lot's current data.</td></tr>
+      <tr><td class="code">/download-lot-samples/90/110 B-</td><td>Excel made now with the lot's current data.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="reports-good">Good to know</h3>
+  <ul>
+    <li>A saved report is the lot as it was when it was finished. If samples change afterwards, take the <b>made now</b> report or use <b>Configuration → Export data</b>.</li>
+    <li>Each time the Lot Analysis Complete screen opens, a new copy is saved. The highest number is the latest.</li>
+    <li>If the shared folder doesn't answer, the server tries again every 10 minutes. Until then the list shows the copy as <b>pending</b>.</li>
+    <li>The list link gives raw data (JSON) for other systems: number (<code>id</code>), lot, date-time in Malaysia time (<code>stamp</code>), the same moment in UTC (<code>created_at</code>), the two file links, and when the copy reached the shared folder (<code>smb.copied_at</code>, empty while pending).</li>
+  </ul>
+</section>
+
 <section id="kiosk">
-  <h2><span class="n">17</span>Kiosk maintenance <span class="who sup">Technician</span></h2>
+  <h2><span class="n">18</span>Kiosk maintenance <span class="who sup">Technician</span></h2>
   <p>The station screen is locked to the FFA application: Alt+F4, the Windows key and Ctrl+Alt+T do nothing, and if the window is closed it reopens. To work on the desktop, connect by SSH and run:</p>
   <div class="tbl" id="kiosk-cmds"><table>
     <thead><tr><th>Command</th><th>Effect</th></tr></thead>
     <tbody>
       <tr><td class="code">~/.local/bin/ffa-kiosk-stop</td><td>Closes the kiosk until the next restart.</td></tr>
       <tr><td class="code">sudo reboot</td><td>Restarts; the kiosk comes back by itself.</td></tr>
+      <tr><td class="code">df -h /</td><td>Disk use. If the screen doesn't come up, check first that the disk isn't at 100%.</td></tr>
       <tr><td class="code">~/Documents/FFA-complete-project/ffa-app/tools/kiosk/install.sh --uninstall</td><td>Removes the kiosk and restores the normal desktop.</td></tr>
     </tbody>
   </table></div>
@@ -932,6 +1038,60 @@ hr.sec { border: 0; border-top: 1px solid var(--line); margin: 0; }
   var from = new URLSearchParams(location.search).get("from") || "/";
   if (!/^\/(?![\/\\])/.test(from) || /^\/manual/.test(from)) from = "/";
   document.querySelectorAll("[data-back]").forEach(function (a) { a.href = from; });
+})();
+// Reports on the server: list the saved PDF/Excel copies straight from ffa-server.
+(() => {
+  const form = document.getElementById("finderForm");
+  if (!form) return;
+  const lotIn = document.getElementById("fLot"), baseSel = document.getElementById("fBase"), out = document.getElementById("fOut");
+  const btn = form.querySelector("button");
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Opened from a station, its own server (the same host on :3002) comes first.
+  if (/^https?:$/.test(location.protocol) && location.hostname) {
+    const here = location.protocol + "//" + location.hostname + ":3002";
+    const known = [...baseSel.options].find((o) => o.value === here);
+    if (known) baseSel.value = here;
+    else { baseSel.prepend(new Option("This station · " + location.hostname, here)); baseSel.value = here; }
+  }
+  const when = (s) => /^\d{8}-\d{6}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)} ${s.slice(9, 11)}:${s.slice(11, 13)}` : esc(s || "");
+  const shared = (r) => r.smb && r.smb.copied_at
+    ? '<span class="status s-green">Copied</span>'
+    : `<span class="status s-red"${r.smb && r.smb.error ? ` title="${esc(r.smb.error)}"` : ""}>Pending</span>`;
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const base = baseSel.value, lot = lotIn.value.trim();
+    const lotPath = encodeURIComponent(lot);
+    out.innerHTML = '<p class="fmsg">Asking the server…</p>';
+    btn.disabled = true;
+    let rows;
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      const res = await fetch(base + "/ffa-station/getdata" + (lot ? "?lot_no=" + lotPath : ""), { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(String(res.status));
+      rows = await res.json();
+    } catch (e) {
+      out.innerHTML = `<p class="fmsg">This computer can't reach <b>${esc(base)}</b>. Pick the other server, or open the shared folder <code>\\\\10.20.30.43\\ffa</code>.</p>`;
+      return;
+    } finally {
+      btn.disabled = false;
+    }
+    const fresh = lot
+      ? `<p>Made now from lot <b>${esc(lot)}</b>'s current data: <a href="${esc(base)}/download-lot-report/${lotPath}">FFA report</a> · <a href="${esc(base)}/download-lot-samples/${lotPath}">Excel</a></p>`
+      : "";
+    if (!Array.isArray(rows) || !rows.length) {
+      out.innerHTML = fresh + `<p class="fmsg">No saved reports${lot ? " for lot <b>" + esc(lot) + "</b>. Check the lot number. Lots finished before 13 November 2026 have no saved copy: use the made now links" : ""}.</p>`;
+      return;
+    }
+    const shown = rows.slice(0, 20);
+    out.innerHTML = fresh +
+      `<div class="tbl"><table><thead><tr><th>#</th><th>Lot</th><th>Finished</th><th>Files</th><th>Shared folder</th></tr></thead><tbody>` +
+      shown.map((r) => `<tr><td class="code">${esc(r.id)}</td><td>${esc(r.lot_no)}</td><td class="code">${when(r.stamp)}</td>` +
+        `<td><a href="${esc(base + r.files.pdf)}">PDF</a><a href="${esc(base + r.files.excel)}">Excel</a></td><td>${shared(r)}</td></tr>`).join("") +
+      `</tbody></table></div>` +
+      (rows.length > shown.length ? `<p class="fmsg">Showing the latest ${shown.length} of ${rows.length}. Type a lot number to narrow the list.</p>` : "");
+  });
 })();
 (() => {
   // Same map as the station (user-interface/src/config/index.js).
